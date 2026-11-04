@@ -2,6 +2,8 @@ import { database } from "./db.js";
 import { Hierarchy } from "../util/hierarchy.js";
 import { orgContext } from "./orgContext.js";
 
+const BATCH_SIZE = 500;
+
 class AnnotationsData {
     constructor() {}
 
@@ -68,7 +70,11 @@ class AnnotationsData {
         let existing = await this.getByHierarchy(hierarchy);
         if (!existing || existing.length === 0) return;
 
-        existing = existing.filter((a) => a.type === "transcript");
+        // API-created annotations belong to their application; leave them
+        // to the v1 API's group replace/delete.
+        existing = existing.filter(
+            (a) => a.type === "transcript" && a.source?.kind !== "api"
+        );
 
         if (existing.length) {
             if (pct) pct.val = 0;
@@ -105,6 +111,51 @@ class AnnotationsData {
         }
 
         if (closed) closed.val = true;
+    }
+
+    async getById(id) {
+        return await database.get("annotations", id);
+    }
+
+    /**
+     * Creates annotation docs in sequential write batches of BATCH_SIZE.
+     * Docs must already carry hierarchy/oid. Returns the new ids in order.
+     */
+    async createMany(annotations) {
+        const ids = [];
+        for (let i = 0; i < annotations.length; i += BATCH_SIZE) {
+            const chunk = annotations.slice(i, i + BATCH_SIZE);
+            const chunkIds = await database.writeBatch((batch) =>
+                chunk.map((a) => batch.set("annotations", a, true))
+            );
+            ids.push(...chunkIds);
+        }
+        return ids;
+    }
+
+    /** Deletes annotation docs by id in sequential batches of BATCH_SIZE. */
+    async deleteMany(ids) {
+        for (let i = 0; i < ids.length; i += BATCH_SIZE) {
+            const chunk = ids.slice(i, i + BATCH_SIZE);
+            await database.writeBatch((batch) => {
+                chunk.forEach((id) => batch.delete("annotations", id));
+            });
+        }
+        return ids.length;
+    }
+
+    /**
+     * Creates and deletes in one atomic batch. Caller must keep the total
+     * at or under BATCH_SIZE.
+     */
+    async createAndDelete(annotations, deleteIds) {
+        if (annotations.length + deleteIds.length > BATCH_SIZE) {
+            throw new Error("createAndDelete exceeds batch size");
+        }
+        return await database.writeBatch((batch) => {
+            deleteIds.forEach((id) => batch.delete("annotations", id));
+            return annotations.map((a) => batch.set("annotations", a, true));
+        });
     }
 
     // async getAvailable() {

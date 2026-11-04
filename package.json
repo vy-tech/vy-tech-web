@@ -12,7 +12,7 @@
         "dev": "npm run dev:css & npm run dev:js",
         "start": "node server.js",
         "cf-dev-mode": "node scripts/enable-cf-dev-mode.js",
-        "test": "node tests/h019-filter.test.js",
+        "test": "node tests/h019-filter.test.js && node tests/v1-annotations.test.js",
         "e2e": "node tests/e2e/crowdmap.e2e.mjs && node tests/e2e/chatbanner.e2e.mjs && node tests/e2e/toolbox.e2e.mjs",
         "e2e:viz": "node tests/e2e/crowdmap.e2e.mjs",
         "e2e:chat": "node tests/e2e/chatbanner.e2e.mjs",

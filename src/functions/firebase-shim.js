@@ -41,6 +41,7 @@ let firebaseFunctions = {
     serverTimestamp: () => Timestamp.now(),
     runTransaction: (database, updateFunction) =>
         db.runTransaction(updateFunction),
+    writeBatch: (database) => db.batch(),
     arrayRemove: FieldValue.arrayRemove,
     arrayUnion: FieldValue.arrayUnion,
 };

@@ -15,6 +15,7 @@ let getFirestore,
     onSnapshot,
     serverTimestamp,
     runTransaction,
+    writeBatch,
     arrayUnion,
     arrayRemove;
 
@@ -46,6 +47,7 @@ async function initializeFirestore() {
     onSnapshot = firebaseFunctions.onSnapshot;
     serverTimestamp = firebaseFunctions.serverTimestamp;
     runTransaction = firebaseFunctions.runTransaction;
+    writeBatch = firebaseFunctions.writeBatch;
     arrayUnion = firebaseFunctions.arrayUnion;
     arrayRemove = firebaseFunctions.arrayRemove;
 }
@@ -345,6 +347,43 @@ class Database {
 
             return await callback(proxy);
         });
+    }
+
+    /**
+     * Run a Firestore write batch. The callback receives a batch-scoped proxy
+     * exposing `set` and `delete`; the batch commits after the callback
+     * returns. `set` mirrors `Database.set` (pushid when `id` is missing,
+     * `created` on new docs, `updated` on every write).
+     *
+     * @param {(batch: { set, delete }) => T} callback
+     * @returns {Promise<T>}
+     */
+    async writeBatch(callback) {
+        await this.ensureFirestore();
+
+        const batch = writeBatch(this.db);
+        const proxy = {
+            set: (collectionName, docData, isNew = false) => {
+                if (!docData.id || isNew) {
+                    docData.created = docData.created || serverTimestamp();
+                }
+                if (!docData.id) {
+                    docData.id = this.pushid();
+                }
+                docData.updated = serverTimestamp();
+                const docRef = doc(this.db, collectionName, docData.id);
+                batch.set(docRef, docData);
+                return docData.id;
+            },
+            delete: (collectionName, docId) => {
+                const docRef = doc(this.db, collectionName, docId);
+                batch.delete(docRef);
+            },
+        };
+
+        const result = await callback(proxy);
+        await batch.commit();
+        return result;
     }
 
     async listen(collectionName, callback, filters = null) {

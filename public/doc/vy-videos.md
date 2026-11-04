@@ -28,7 +28,13 @@ Authorization: Bearer vyk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ### GET /videos
 
-Lists all videos for the authenticated organization with minimal metadata.
+Lists all videos for the authenticated organization with minimal metadata. Deleted videos are left out unless you ask for them.
+
+**Query parameters:**
+
+| Param            | Type    | Required | Description                                       |
+| ---------------- | ------- | -------- | ------------------------------------------------- |
+| `includeDeleted` | boolean | no       | `true` to include videos with status `"deleted"`  |
 
 **Response `200`:**
 
@@ -39,11 +45,14 @@ Lists all videos for the authenticated organization with minimal metadata.
         "filename": "game.mp4",
         "token": "abc123",
         "hierarchy": "orgtoken:video:abc123",
+        "status": "available",
         "created": "2026-04-09T12:00:00.000Z",
         "updated": "2026-04-09T12:05:00.000Z"
     }
 ]
 ```
+
+`status` is `null` for older videos saved before the field existed; those are treated as not deleted.
 
 ---
 
@@ -90,7 +99,30 @@ The `:id` parameter can be either a document ID or a file token. When a document
 }
 ```
 
-**Errors:** `404` if the file is not found; `403` if it belongs to a different organization; `400` if the file does not have processing results.
+**Errors:** `404` if the file is not found or has been deleted; `403` if it belongs to a different organization; `400` if the file does not have processing results.
+
+---
+
+### DELETE /video/:id
+
+Deletes a video. The video is marked deleted immediately, every annotation on it is removed (whatever created it — web UI or any application), and a background job is queued to remove its chunks, storage and file record.
+
+The `:id` parameter can be a document ID or a file token.
+
+After this call, the video is left out of `GET /videos` (unless `includeDeleted=true`), and `GET /video/:id`, the annotation endpoints, and annotation writes all return `404`.
+
+The call is safe to repeat: calling it on a video that is already deleted removes any annotations that remain and returns the existing delete job instead of queueing another.
+
+**Response `200`:**
+
+```json
+{
+    "jobId": "0GHIxyz...",
+    "annotationsDeleted": 42
+}
+```
+
+**Errors:** `404` if the file is not found; `403` if it belongs to a different organization.
 
 ---
 
