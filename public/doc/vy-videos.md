@@ -111,7 +111,7 @@ The `:id` parameter can be a document ID or a file token.
 
 After this call, the video is left out of `GET /videos` (unless `includeDeleted=true`), and `GET /video/:id`, the annotation endpoints, and annotation writes all return `404`.
 
-The call is safe to repeat: calling it on a video that is already deleted removes any annotations that remain and returns the existing delete job instead of queueing another.
+The call is safe to repeat while the delete job is still pending: calling it again removes any annotations that remain and returns the existing delete job instead of queueing another. Once the job finishes, the file record is gone and `DELETE` returns `404`. **Treat a `404` from `DELETE /video/:id` as "already deleted".**
 
 **Response `200`:**
 
