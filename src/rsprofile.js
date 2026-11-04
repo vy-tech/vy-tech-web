@@ -4,6 +4,7 @@ import { auth } from "./rsauth.js";
 import { OrganizationsData } from "./data/organizations.js";
 import { UserProfilesData } from "./data/userProfiles.js";
 import { orgContext } from "./data/orgContext.js";
+import { apiUtil } from "./util/apiUtil.js";
 import { Modal } from "vanjs-ui";
 
 /**
@@ -353,8 +354,12 @@ class Profile {
             creating.val = true;
             error.val = null;
             try {
-                const user = this.user.val;
-                await this.orgsData.create(name, user.uid);
+                // Must go through the API — the endpoint rewrites our orgIds
+                // custom claim, which Firestore rules gate every oid-scoped
+                // collection on. A direct client-side write would create the
+                // org but leave the claim stale.
+                await apiUtil.call("/api/org/create", { name }, "POST");
+                await auth.refreshClaims();
                 await this.loadOrganizations();
                 closed.val = true;
             } catch (err) {
@@ -756,6 +761,9 @@ class Profile {
                 if (response.ok) {
                     closed.val = true;
                     window.history.replaceState({}, "", "/profile");
+                    // The token fetched above predates the claim the accept
+                    // endpoint just wrote, so refresh before reading org data.
+                    await auth.refreshClaims();
                     await this.loadOrganizations();
                     this.activeTab.val = "organizations";
                 } else {

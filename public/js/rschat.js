@@ -6,7 +6,7 @@ import { E as EventsData } from './chunks/events-CMPTefcC.js';
 import { H as Hierarchy } from './chunks/hierarchy-HD-XXbBO.js';
 import { S as Summarizer, c as chunksData, a as Score, p as profilesData, T as Tracker, b as progress } from './chunks/summarizer-CyWVFprU.js';
 import { A as AnnotationsData } from './chunks/annotations-WMCd3Oh_.js';
-import { a as auth } from './chunks/rsauth-DL3edqp_.js';
+import { a as auth } from './chunks/rsauth-By6M6Hde.js';
 import { t as timeUtil } from './chunks/time-9Nm7-07Z.js';
 import { c as crowdMap } from './chunks/crowdMap-Dm3_Rrha.js';
 import './chunks/orgContext-DoenZFJu.js';

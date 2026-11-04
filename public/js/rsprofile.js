@@ -1,10 +1,10 @@
 import { r as rsv } from './chunks/rsvan-ApYzafnY.js';
 import { eventBus } from './chunks/eventbus-CgpxZhAr.js';
-import { U as UserProfilesData, a as auth } from './chunks/rsauth-DL3edqp_.js';
+import { U as UserProfilesData, a as auth } from './chunks/rsauth-By6M6Hde.js';
 import { O as OrganizationsData, o as orgContext } from './chunks/orgContext-DoenZFJu.js';
+import { a as apiUtil } from './chunks/apiUtil-BPgA2fJq.js';
 import { M as Modal } from './chunks/van-ui-YSP0ZuSh.js';
 import { v as van } from './chunks/van-t8DywzvC.js';
-import './chunks/apiUtil-BPgA2fJq.js';
 
 /**
  * This class manages the user profile and organization interface. It
@@ -353,8 +353,12 @@ class Profile {
             creating.val = true;
             error.val = null;
             try {
-                const user = this.user.val;
-                await this.orgsData.create(name, user.uid);
+                // Must go through the API — the endpoint rewrites our orgIds
+                // custom claim, which Firestore rules gate every oid-scoped
+                // collection on. A direct client-side write would create the
+                // org but leave the claim stale.
+                await apiUtil.call("/api/org/create", { name }, "POST");
+                await auth.refreshClaims();
                 await this.loadOrganizations();
                 closed.val = true;
             } catch (err) {
@@ -756,6 +760,9 @@ class Profile {
                 if (response.ok) {
                     closed.val = true;
                     window.history.replaceState({}, "", "/profile");
+                    // The token fetched above predates the claim the accept
+                    // endpoint just wrote, so refresh before reading org data.
+                    await auth.refreshClaims();
                     await this.loadOrganizations();
                     this.activeTab.val = "organizations";
                 } else {

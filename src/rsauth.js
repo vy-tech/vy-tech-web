@@ -61,10 +61,10 @@ class Auth {
                 window.location.href = this.returnUrl;
             }
 
-            // Get orgIds and poid from custom claims
-            const idTokenResult = await user.getIdTokenResult();
-            this.user.orgIds = idTokenResult.claims.orgIds || [];
-            this.user.poid = idTokenResult.claims.poid || null;
+            // Get orgIds and poid from custom claims. Forced refresh so a
+            // reload picks up claims written server-side (org create, invite
+            // accept) instead of waiting out the cached token's lifetime.
+            await this.refreshClaims();
             await orgContext.init(user);
 
             const userProfilesData = new UserProfilesData();
@@ -83,6 +83,21 @@ class Auth {
 
             eventBus.fire("auth.unauthenticated", {});
         }
+    }
+
+    /**
+     * Reloads the orgIds/poid custom claims onto `this.user`. Call with a
+     * forced refresh after any server-side claim change — Firestore rules
+     * read orgIds off the ID token, so a stale token means permission-denied
+     * on every oid-gated collection.
+     */
+    async refreshClaims(forceRefresh = true) {
+        if (!this.user) return null;
+
+        const idTokenResult = await this.user.getIdTokenResult(forceRefresh);
+        this.user.orgIds = idTokenResult.claims.orgIds || [];
+        this.user.poid = idTokenResult.claims.poid || null;
+        return this.user.orgIds;
     }
 
     setReturnUrl() {
