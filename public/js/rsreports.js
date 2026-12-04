@@ -3219,12 +3219,13 @@ const videoFiles = new VideoFiles();
 
 class Reports {
     constructor() {
+        this.quality = "720p";
         this.hierarchy = this.getHierarchyFromPath() || null;
         this.currentCamera = 1;
         this.startTimeOffset = this.getTimeOffsetFromHash() || 0;
         this.profileId = "BkBUQq4GiSfuwHN7YrK3";
         this.playlistUrl = this.hierarchy
-            ? `/playlist/${this.hierarchy.toString("-")}-720p.m3u8`
+            ? `/playlist/${this.hierarchy.toString("-")}-${this.quality}.m3u8`
             : null;
 
         this.score = scoring;
@@ -3268,7 +3269,7 @@ class Reports {
             //this.event = events.current = null;
         } else {
             this.hierarchy = new Hierarchy(hierarchy);
-            this.playlistUrl = `/playlist/${this.hierarchy.toString("-")}-720p.m3u8`;
+            this.playlistUrl = `/playlist/${this.hierarchy.toString("-")}-${this.quality}.m3u8`;
             this.startTimeOffset = 0;
 
             this.hierarchy.camera = 1;
@@ -3345,7 +3346,7 @@ class Reports {
         this.hierarchy.camera = camera;
         this.startTimeOffset = this.player.currentTime();
         console.log("Time offset set to:", this.startTimeOffset);
-        this.playlistUrl = `/playlist/${this.hierarchy.toString("-")}-720p.m3u8`;
+        this.playlistUrl = `/playlist/${this.hierarchy.toString("-")}-${this.quality}.m3u8`;
         activeBoxManager.reset();
         this.score.resetWindow();
         this.hls.loadSource(this.playlistUrl);
