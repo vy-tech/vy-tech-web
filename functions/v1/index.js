@@ -1,4 +1,4 @@
-export { v as v1, f as v1App } from './chunks/index-M5loArCG.js';
+export { v as v1, f as v1App } from './chunks/index-BbYfifM3.js';
 import 'express';
 import 'firebase-functions/v2/https';
 import 'firebase-admin/app';

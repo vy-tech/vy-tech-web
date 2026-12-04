@@ -14,7 +14,16 @@ import eventsRoutes from "./routes/events.js";
 
 const v1App = express();
 
-v1App.use(express.json());
+// Annotation POSTs can carry thousands of items, so that route alone gets a
+// larger body limit; everything else keeps express's 100kb default.
+const annotationsPostPath = /^\/videos?\/[^/]+\/annotations\/?$/;
+const largeJson = express.json({ limit: "8mb" });
+const defaultJson = express.json();
+v1App.use((req, res, next) =>
+    req.method === "POST" && annotationsPostPath.test(req.path)
+        ? largeJson(req, res, next)
+        : defaultJson(req, res, next)
+);
 v1App.use(requireApiKey);
 
 const functionApp = express();
@@ -35,6 +44,22 @@ v1App.use("/fetch", fetchRoutes);
 v1App.use("/locations", locationsRoutes);
 v1App.use("/event", eventsRoutes);
 v1App.use("/events", eventsRoutes);
+
+// Body parser errors (oversized or malformed JSON) as JSON, not HTML.
+v1App.use((err, req, res, next) => {
+    if (err?.type === "entity.too.large") {
+        return res.status(413).json({
+            error: "Payload Too Large",
+            message: "Request body exceeds the size limit",
+        });
+    }
+    if (err?.type === "entity.parse.failed") {
+        return res
+            .status(400)
+            .json({ error: "Bad Request", message: "Malformed JSON body" });
+    }
+    return next(err);
+});
 
 // ── Cloud Function export ───────────────────────────────────────────────────
 
