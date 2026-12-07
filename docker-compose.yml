@@ -9,8 +9,10 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5007:80"
+      - "5008:8081"   # play.vy.vision (conf/nginx.conf)
     volumes:
       - ./public:/app/public
+      - ./play:/app/play
       - ./functions:/app/functions
     env_file:
       - .env

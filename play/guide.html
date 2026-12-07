@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adding Vy to a player</title>
+  <link rel="stylesheet" href="/play.css" />
+</head>
+<body class="page-body">
+  <main class="page">
+    <header>
+      <img src="/img/vy-logo.png" alt="Vy" />
+      <h1>Adding Vy to a player</h1>
+    </header>
+
+    <p>Vy experiences react to the people in front of a screen: they wave, point or give a thumbs
+      up, and the content responds. The Vy software runs on the player itself and uses its camera;
+      no video leaves the player.</p>
+
+    <h2>1. Add the link as content</h2>
+    <p>Each experience is its own link. Add it to the player's schedule like any web content:</p>
+    <pre>https://play.vy.vision/<em>experience</em></pre>
+    <p>For example <code>https://play.vy.vision/thumbs-vote</code>. Vy will tell you which experiences
+      are installed on your kiosks. <code>https://play.vy.vision/</code> on its own shows whatever
+      the kiosk is set to rotate through.</p>
+
+    <h2>2. If your page frames content, use these attributes</h2>
+    <pre>&lt;iframe src="https://play.vy.vision/thumbs-vote"
+        allow="autoplay; fullscreen"&gt;&lt;/iframe&gt;</pre>
+    <p>Leave out the <code>sandbox</code> attribute. If you need one, it must include
+      <code>allow-scripts allow-same-origin</code>.</p>
+
+    <h2>3. What it looks like when it works</h2>
+    <ul>
+      <li>For a moment the screen shows the Vy logo and “Starting…”.</li>
+      <li>Then the experience appears, inviting people to step up and play.</li>
+      <li>When someone stands in front of the screen, it responds to them within a second or two.</li>
+    </ul>
+
+    <h2>4. If something is wrong</h2>
+    <table>
+      <tr><th>What you see</th><th>What to do</th></tr>
+      <tr><td>“This screen's interactive experience isn't running right now”</td>
+          <td>The Vy software on the player isn't answering. Wait a few minutes; if it stays, restart
+            the player. Then open the check page (below).</td></tr>
+      <tr><td>“This kiosk doesn't have the experience …”</td>
+          <td>The link names an experience that isn't installed on this kiosk. Check the spelling,
+            or ask Vy which experiences are installed.</td></tr>
+      <tr><td>A blank or black screen</td>
+          <td>Open the check page in the player's browser.</td></tr>
+      <tr><td>The experience shows but doesn't react to people</td>
+          <td>Open the check page: the camera or people detection line will say what's wrong.</td></tr>
+    </table>
+
+    <h2>5. The check page</h2>
+    <p>Open <a href="/check">https://play.vy.vision/check</a> in the player's own browser. It shows a
+      green, amber or red line for each part (the browser, the Vy software, the camera, people
+      detection and the installed experiences). <b>Copy results for support</b> puts a summary on
+      the clipboard to send to <span id="support"></span>.</p>
+  </main>
+  <script src="/play.js"></script>
+</body>
+</html>

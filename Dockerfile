@@ -22,6 +22,7 @@ WORKDIR /app
 
 # Copy files that we need (compose replaces with volume)
 COPY public ./public
+COPY play ./play
 COPY server.js .
 RUN npm install express
 

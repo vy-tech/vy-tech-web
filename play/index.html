@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Vy</title>
+  <link rel="stylesheet" href="/play.css" />
+</head>
+<body class="launcher">
+  <!-- The Vy kiosk software on this player, framed once it answers (launcher.js). -->
+  <iframe id="hub-frame" class="hidden" title="Vy" allow="autoplay; fullscreen"></iframe>
+
+  <!-- Shown while starting, and in plain words whenever the kiosk software can't be reached. -->
+  <div id="notice" class="notice starting">
+    <img src="/img/vy-logo.png" alt="Vy" />
+    <h1 id="notice-title">Starting…</h1>
+    <p id="notice-what"></p>
+    <p id="notice-try"></p>
+    <p id="notice-detail" class="detail"></p>
+  </div>
+
+  <script src="/play.js"></script>
+  <script src="/launcher.js"></script>
+</body>
+</html>

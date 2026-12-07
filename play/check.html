@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Vy kiosk check</title>
+  <link rel="stylesheet" href="/play.css" />
+</head>
+<body class="page-body">
+  <main class="page">
+    <header>
+      <img src="/img/vy-logo.png" alt="Vy" />
+      <h1>Is Vy working on this player?</h1>
+    </header>
+    <p>Open this page in the player's own browser. Each line is green when that part works.</p>
+
+    <ul id="lines" class="lines"></ul>
+
+    <h2>Send these results to Vy support</h2>
+    <p>Copy them and paste them into your message to <span id="support"></span>.</p>
+    <button id="copy" type="button">Copy results for support</button>
+    <button id="again" type="button">Check again</button>
+    <span id="copied" class="copied hidden">Copied</span>
+    <textarea id="results" readonly></textarea>
+
+    <p><a href="/guide">How to add Vy to a player</a></p>
+  </main>
+  <script src="/play.js"></script>
+  <script src="/check.js"></script>
+</body>
+</html>

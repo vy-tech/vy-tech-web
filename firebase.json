@@ -1,66 +1,125 @@
 {
-    "hosting": {
-        "public": "public",
-        "redirects": [
-            {
-                "source": "/insights",
-                "destination": "https://gamma.app/docs/Vy-Fan-Engagement-Insights-for-MLB-ubkvqeajphz4cg4?mode=doc",
-                "type": 302
-            }
-        ],
-        "rewrites": [
-            {
-                "regex": "^/(user|users|home|dashboard|locations|schedule|settings|report|reports|profile|playlist|admin|chat|docs|bluesky|billing|uploads)(?:/.*)?$",
-                "function": {
-                    "functionId": "app",
-                    "codebase": "default",
-                    "region": "us-central1"
+    "hosting": [
+        {
+            "target": "main",
+            "public": "public",
+            "redirects": [
+                {
+                    "source": "/insights",
+                    "destination": "https://gamma.app/docs/Vy-Fan-Engagement-Insights-for-MLB-ubkvqeajphz4cg4?mode=doc",
+                    "type": 302
                 }
-            },
-            {
-                "regex": "^/api/chat/.*$",
-                "function": {
-                    "functionId": "chat",
-                    "codebase": "chat",
-                    "region": "us-central1"
+            ],
+            "rewrites": [
+                {
+                    "regex": "^/(user|users|home|dashboard|locations|schedule|settings|report|reports|profile|playlist|admin|chat|docs|bluesky|billing|uploads)(?:/.*)?$",
+                    "function": {
+                        "functionId": "app",
+                        "codebase": "default",
+                        "region": "us-central1"
+                    }
+                },
+                {
+                    "regex": "^/api/chat/.*$",
+                    "function": {
+                        "functionId": "chat",
+                        "codebase": "chat",
+                        "region": "us-central1"
+                    }
+                },
+                {
+                    "regex": "^/api/org/.*$",
+                    "function": {
+                        "functionId": "org",
+                        "codebase": "org",
+                        "region": "us-central1"
+                    }
+                },
+                {
+                    "regex": "^/api/v1/.*$",
+                    "function": {
+                        "functionId": "v1",
+                        "codebase": "v1",
+                        "region": "us-central1"
+                    }
+                },
+                {
+                    "regex": "^/api/file/.*$",
+                    "function": {
+                        "functionId": "file",
+                        "codebase": "file",
+                        "region": "us-central1"
+                    }
+                },
+                {
+                    "regex": "^/api/billing/.*$",
+                    "function": {
+                        "functionId": "billing",
+                        "codebase": "billing",
+                        "region": "us-central1"
+                    }
+                },
+                {
+                    "source": "**",
+                    "destination": "/index.html"
                 }
-            },
-            {
-                "regex": "^/api/org/.*$",
-                "function": {
-                    "functionId": "org",
-                    "codebase": "org",
-                    "region": "us-central1"
+            ],
+            "ignore": [
+                "firebase.json",
+                "**/.*",
+                "**/node_modules/**"
+            ]
+        },
+        {
+            "target": "play",
+            "public": "play",
+            "cleanUrls": true,
+            "trailingSlash": false,
+            "rewrites": [
+                {
+                    "source": "**",
+                    "destination": "/index.html"
                 }
-            },
-            {
-                "regex": "^/api/v1/.*$",
-                "function": {
-                    "functionId": "v1",
-                    "codebase": "v1",
-                    "region": "us-central1"
+            ],
+            "headers": [
+                {
+                    "source": "**",
+                    "headers": [
+                        {
+                            "key": "Content-Security-Policy",
+                            "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:*; frame-src http://localhost:* http://127.0.0.1:*; frame-ancestors *; base-uri 'none'; form-action 'none'; object-src 'none'"
+                        },
+                        {
+                            "key": "Referrer-Policy",
+                            "value": "no-referrer"
+                        },
+                        {
+                            "key": "X-Content-Type-Options",
+                            "value": "nosniff"
+                        },
+                        {
+                            "key": "Cache-Control",
+                            "value": "no-cache"
+                        }
+                    ]
+                },
+                {
+                    "source": "/img/**",
+                    "headers": [
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=86400"
+                        }
+                    ]
                 }
-            },
-            {
-                "regex": "^/api/file/.*$",
-                "function": {
-                    "functionId": "file",
-                    "codebase": "file",
-                    "region": "us-central1"
-                }
-            },
-            {
-                "regex": "^/api/billing/.*$",
-                "function": {
-                    "functionId": "billing",
-                    "codebase": "billing",
-                    "region": "us-central1"
-                }
-            },
-            { "source": "**", "destination": "/index.html" }
-        ],
-        "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
-    },
+            ],
+            "ignore": [
+                "firebase.json",
+                "**/.*",
+                "**/node_modules/**"
+            ]
+        }
+    ],
     "firestore": {
         "rules": "firestore.rules",
         "indexes": "firestore.indexes.json"

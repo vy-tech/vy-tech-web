@@ -1,0 +1,49 @@
+/* The play.vy.vision pages: dark, plain, readable from across a room. Chromium 87 has no
+   aspect-ratio, :is(), :has() or dynamic viewport units, so none are used. */
+html, body { margin: 0; height: 100%; background: #0c0e16; color: #eef0f6;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+a { color: #9cc7ff; }
+.hidden { display: none !important; }
+
+/* ---- launcher ---- */
+.launcher { overflow: hidden; }
+#hub-frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.notice { position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6vmin; text-align: center; background: #0c0e16; }
+.notice img { width: 16vmin; height: 16vmin; min-width: 72px; min-height: 72px; margin-bottom: 4vmin; }
+.notice h1 { margin: 0 0 2.4vmin; font-size: 4.4vmin; font-weight: 700; max-width: 80vw; }
+.notice p { margin: 0 0 1.6vmin; font-size: 2.6vmin; line-height: 1.4; color: #c3c8d6; max-width: 70vw; }
+.notice .detail { margin-top: 3vmin; font-size: 1.8vmin; color: #7d8496; }
+.notice.starting h1 { font-weight: 500; color: #9aa1b2; }
+.notice.starting p { display: none; }
+
+/* ---- check and guide ---- */
+.page-body { height: auto; }
+.page { max-width: 880px; margin: 0 auto; padding: 32px 24px 64px; }
+.page header { display: flex; align-items: center; margin-bottom: 24px; }
+.page header img { width: 48px; height: 48px; margin-right: 14px; }
+.page h1 { font-size: 26px; margin: 0; }
+.page h2 { font-size: 19px; margin: 32px 0 10px; }
+.page p, .page li { line-height: 1.55; color: #c9cedb; }
+.lines { list-style: none; padding: 0; margin: 0; }
+.lines li { display: flex; align-items: flex-start; padding: 12px 14px; margin-bottom: 8px;
+  border-radius: 10px; background: #161a26; }
+.lines .dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin: 5px 14px 0 0; background: #555c6e; }
+.lines .ok .dot { background: #3ec27a; }
+.lines .warn .dot { background: #f0b443; }
+.lines .bad .dot { background: #ef5a5a; }
+.lines .what { font-weight: 600; color: #eef0f6; }
+.lines .why { display: block; font-size: 14px; color: #9aa1b2; margin-top: 2px; }
+button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 0;
+  background: #e4e7f0; color: #11131b; cursor: pointer; }
+button + button { margin-left: 8px; }
+.copied { margin-left: 12px; color: #3ec27a; }
+textarea { width: 100%; box-sizing: border-box; height: 200px; margin-top: 12px; background: #0f121b;
+  color: #c9cedb; border: 1px solid #2a3043; border-radius: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+pre { background: #161a26; padding: 14px; border-radius: 8px; overflow-x: auto; color: #dfe3ee; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #262b3b; }
+th { color: #9aa1b2; font-weight: 600; }
+td { color: #c9cedb; }

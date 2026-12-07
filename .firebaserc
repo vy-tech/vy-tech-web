@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "roarscore-1ddf5"
+  },
+  "targets": {
+    "roarscore-1ddf5": {
+      "hosting": {
+        "main": [
+          "roarscore-1ddf5"
+        ],
+        "play": [
+          "vy-play"
+        ]
+      }
+    }
   }
 }
